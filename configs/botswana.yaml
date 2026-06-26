@@ -1,0 +1,66 @@
+# TDANet Configuration: Botswana Dataset
+
+dataset:
+  name: "Botswana"
+  data_path: "data/raw/Botswana.mat"
+  label_path: "data/raw/Botswana_gt.mat"
+  num_classes: 14
+  num_bands: 145
+  class_names:
+    - "Water"
+    - "Hippo grass"
+    - "Floodplain grasses 1"
+    - "Floodplain grasses 2"
+    - "Reeds"
+    - "Riparian"
+    - "Firescar"
+    - "Island interior"
+    - "Acacia woodlands"
+    - "Acacia shrublands"
+    - "Acacia grasslands"
+    - "Short mopane"
+    - "Mixed mopane"
+    - "Exposed soils"
+
+preprocessing:
+  patch_size: 25
+  train_ratio: 0.10
+  normalization: "standard"
+  remove_bands: []
+  apply_pca: false
+
+model:
+  in_channels: 145
+  num_classes: 14
+  topo_dim: 180
+  ss_dim: 128
+  fusion_dim: 256
+  n_scales: 3
+  n_landscapes: 5
+  landscape_samples: 100
+  lambda_betti: 0.20
+  dropout: 0.3
+
+training:
+  epochs: 400
+  batch_size: 32
+  learning_rate: 0.001
+  optimizer: "adamw"
+  weight_decay: 0.0001
+  scheduler: "cosine"
+  early_stopping_patience: 40
+  gradient_clip: 1.0
+  random_seeds: [42, 1, 7, 13, 21, 37, 99, 123, 256, 512]
+  mixed_precision: true
+  num_workers: 4
+
+evaluation:
+  metrics: ["OA", "AA", "Kappa", "Per_class_F1"]
+  n_runs: 10
+  save_maps: true
+
+experiment:
+  name: "TDANet_Botswana"
+  output_dir: "experiments/botswana"
+  log_interval: 5
+  checkpoint_interval: 50

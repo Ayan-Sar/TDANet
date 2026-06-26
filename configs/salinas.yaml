@@ -1,0 +1,68 @@
+# TDANet Configuration: Salinas Dataset
+
+dataset:
+  name: "Salinas"
+  data_path: "data/raw/Salinas_corrected.mat"
+  label_path: "data/raw/Salinas_gt.mat"
+  num_classes: 16
+  num_bands: 204
+  class_names:
+    - "Brocoli_green_weeds_1"
+    - "Brocoli_green_weeds_2"
+    - "Fallow"
+    - "Fallow_rough_plow"
+    - "Fallow_smooth"
+    - "Stubble"
+    - "Celery"
+    - "Grapes_untrained"
+    - "Soil_vinyard_develop"
+    - "Corn_senesced_green_weeds"
+    - "Lettuce_romaine_4wk"
+    - "Lettuce_romaine_5wk"
+    - "Lettuce_romaine_6wk"
+    - "Lettuce_romaine_7wk"
+    - "Vinyard_untrained"
+    - "Vinyard_vertical_trellis"
+
+preprocessing:
+  patch_size: 25
+  train_ratio: 0.10
+  normalization: "standard"
+  remove_bands: []
+  apply_pca: false
+
+model:
+  in_channels: 204
+  num_classes: 16
+  topo_dim: 180
+  ss_dim: 128
+  fusion_dim: 256
+  n_scales: 3
+  n_landscapes: 5
+  landscape_samples: 100
+  lambda_betti: 0.10
+  dropout: 0.3
+
+training:
+  epochs: 300
+  batch_size: 64
+  learning_rate: 0.001
+  optimizer: "adamw"
+  weight_decay: 0.0001
+  scheduler: "cosine"
+  early_stopping_patience: 30
+  gradient_clip: 1.0
+  random_seeds: [42, 1, 7, 13, 21, 37, 99, 123, 256, 512]
+  mixed_precision: true
+  num_workers: 4
+
+evaluation:
+  metrics: ["OA", "AA", "Kappa", "Per_class_F1"]
+  n_runs: 10
+  save_maps: true
+
+experiment:
+  name: "TDANet_Salinas"
+  output_dir: "experiments/salinas"
+  log_interval: 5
+  checkpoint_interval: 50

@@ -1,0 +1,124 @@
+﻿# TDANet Configuration: Indian Pines Dataset
+# ==========================================
+# 145x145 spatial pixels, 200 spectral bands (corrected),
+# 16 land-cover classes, ~10,249 labelled samples.
+# Reference split: 10 % training per class (random stratified).
+
+dataset:
+  name: "Indian_Pines"
+  data_path: "data/raw/Indian_pines_corrected.mat"
+  label_path: "data/raw/Indian_pines_gt.mat"
+  data_key:  "indian_pines_corrected"
+  label_key: "indian_pines_gt"
+  num_classes: 16
+  num_bands: 200
+  height: 145
+  width:  145
+  class_names:
+    - "Alfalfa"
+    - "Corn-notill"
+    - "Corn-mintill"
+    - "Corn"
+    - "Grass-pasture"
+    - "Grass-trees"
+    - "Grass-pasture-mowed"
+    - "Hay-windrowed"
+    - "Oats"
+    - "Soybean-notill"
+    - "Soybean-mintill"
+    - "Soybean-clean"
+    - "Wheat"
+    - "Woods"
+    - "Bldg-Grass-Tree-Drives"
+    - "Stone-Steel-Towers"
+
+preprocessing:
+  patch_size: 25
+  train_ratio: 0.10
+  normalization: "standard"       # 'standard' (z-score) | 'minmax' | 'none'
+  remove_bands:                   # water-absorption + noisy bands (0-indexed)
+    - 104
+    - 105
+    - 106
+    - 107
+    - 108
+    - 150
+    - 151
+    - 152
+    - 153
+    - 154
+    - 155
+    - 156
+    - 157
+    - 158
+    - 159
+    - 160
+    - 161
+    - 162
+    - 163
+    - 219
+  apply_pca: false
+  pca_components: 30              # used only when apply_pca: true
+  augmentation:
+    enabled: true
+    random_flip: true
+    random_rotate: true
+    spectral_jitter: 0.01
+
+model:
+  in_channels: 200                # after band removal this becomes 180
+  num_classes: 16
+  topo_dim: 180                   # topology feature dimensionality
+  ss_dim: 128                     # spectral-spatial branch embedding dim
+  fusion_dim: 256                 # cross-modal fusion output dim
+  n_scales: 3                     # number of spatial scales in MSTE
+  n_landscapes: 5                 # number of persistence landscape functions
+  landscape_samples: 100          # discretisation points per landscape
+  lambda_betti: 0.10              # Betti-number regularisation weight (lambda)
+  dropout: 0.3
+  activation: "gelu"
+
+training:
+  epochs: 300
+  batch_size: 64
+  learning_rate: 0.001
+  optimizer: "adamw"              # 'adam' | 'adamw' | 'sgd'
+  weight_decay: 0.0001
+  scheduler: "cosine"             # 'cosine' | 'step' | 'plateau' | 'none'
+  scheduler_warmup_epochs: 10
+  early_stopping_patience: 30
+  gradient_clip: 1.0
+  random_seeds:
+    - 42
+    - 1
+    - 7
+    - 13
+    - 21
+    - 37
+    - 99
+    - 123
+    - 256
+    - 512
+  mixed_precision: true
+  num_workers: 4
+  pin_memory: true
+  prefetch_factor: 2
+  topology_cache_dir: "data/topology_cache/indian_pines"
+
+evaluation:
+  metrics:
+    - "OA"
+    - "AA"
+    - "Kappa"
+    - "Per_class_F1"
+  n_runs: 10
+  save_maps: true
+  save_confusion_matrix: true
+
+experiment:
+  name: "TDANet_IndianPines"
+  output_dir: "experiments/indian_pines"
+  log_interval: 5
+  checkpoint_interval: 50
+  tensorboard: true
+  save_best_only: true
